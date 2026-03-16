@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.spikeysanju.expensetracker.data.local.AppDatabase
+import dev.spikeysanju.expensetracker.data.local.dao.InvestmentDao
 import dev.spikeysanju.expensetracker.data.local.datastore.UIModeDataStore
 import dev.spikeysanju.expensetracker.data.local.datastore.UIModeImpl
 import dev.spikeysanju.expensetracker.services.exportcsv.ExportCsvService
@@ -27,12 +28,20 @@ object AppModule {
     @Provides
     fun provideNoteDatabase(@ApplicationContext context: Context): AppDatabase {
         return Room.databaseBuilder(context, AppDatabase::class.java, "transaction.db")
-            .fallbackToDestructiveMigration().build()
+            .addMigrations(AppDatabase.MIGRATION_1_2)   // ← added
+            .build()                                    // ← removed fallbackToDestructiveMigration
     }
 
     @Singleton
     @Provides
     fun provideExportCSV(@ApplicationContext context: Context): ExportCsvService {
         return ExportCsvService(appContext = context)
+    }
+
+    // ── NEW: expose InvestmentDao from the singleton AppDatabase ─────────────
+    @Singleton
+    @Provides
+    fun provideInvestmentDao(appDatabase: AppDatabase): InvestmentDao {
+        return appDatabase.investmentDao()
     }
 }

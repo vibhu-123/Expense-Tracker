@@ -12,6 +12,7 @@ import android.provider.MediaStore
 val DEFAULT_FILENAME = "${"Expenso" + System.currentTimeMillis()}.png"
 
 fun saveBitmap(activity: Activity, bitmap: Bitmap, filename: String = DEFAULT_FILENAME): Uri? {
+
     val contentValues = ContentValues().apply {
         put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
         put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
@@ -28,9 +29,11 @@ fun saveBitmap(activity: Activity, bitmap: Bitmap, filename: String = DEFAULT_FI
         contentValues
     )
 
-    return imageUri.also {
-        val fileOutputStream = imageUri?.let { contentResolver.openOutputStream(it) }
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, fileOutputStream)
-        fileOutputStream?.close()
+    imageUri?.let { uri ->
+        contentResolver.openOutputStream(uri)?.use { stream ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
+        }
     }
+
+    return imageUri
 }
