@@ -108,7 +108,7 @@ dependencies {
 
     //implementation "com.google.dagger:hilt-android-testing:$hilt_ver"
     implementation("androidx.hilt:hilt-common:1.0.0")
-    implementation("androidx.hilt:hilt-lifecycle-viewmodel:1.0.0-alpha03")
+    implementation("androidx.hilt:hilt-lifecycle-viewmodel:1.3.0")
 
     // OpenCsv
     implementation("com.opencsv:opencsv:5.3")
